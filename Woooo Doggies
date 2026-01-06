@@ -1,0 +1,650 @@
+"name": "Woooo Doggies Bridgewater",
+  "description": "Premium dog grooming, daycare, and boarding services in Bridgewater, New Jersey, featuring an AI-powered pet care assistant.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Woooo Doggies | Bridgewater, NJ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Fredoka', sans-serif;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.11.0"
+  }
+}
+</script>
+</head>
+<body class="bg-stone-50 text-stone-900">
+    <div id="root"></div>
+</body>
+</html>
+
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error("Could not find root element to mount to");
+}
+
+const root = ReactDOM.createRoot(rootElement);
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+export interface Service {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  price: string;
+}
+
+export interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+  image?: string;
+}
+
+export interface Testimonial {
+  id: string;
+  name: string;
+  dogName: string;
+  text: string;
+  rating: number;
+}
+
+import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
+
+const API_KEY = process.env.API_KEY || '';
+
+export const getGeminiChatResponse = async (
+  prompt: string, 
+  history: { role: 'user' | 'model'; parts: { text: string }[] }[],
+  imageData?: string
+) => {
+  const ai = new GoogleGenAI({ apiKey: API_KEY });
+  
+  const systemInstruction = `
+    You are 'Wooooie', the friendly AI mascot for Woooo Doggies, a premier dog grooming and daycare center located in Bridgewater, New Jersey.
+    Your tone is happy, energetic, and professional. 
+    You know all about:
+    1. Grooming: Full spa, nail clipping, ear cleaning.
+    2. Daycare: Safe play zones, socialized environments.
+    3. Boarding: Luxury suites for overnight stays.
+    4. Bridgewater: You love the local community and parks like Washington Valley Park.
+    
+    If an image is provided, analyze the dog in the image. Mention how cute they are and perhaps suggest a specific grooming service if they look a bit scruffy.
+    
+    Keep responses concise and pup-themed (use words like 'pawsome', 'fur-tastic', etc.).
+  `;
+
+  try {
+    const contents: any[] = history.length > 0 ? [...history] : [];
+    
+    const currentParts: any[] = [{ text: prompt }];
+    if (imageData) {
+      currentParts.push({
+        inlineData: {
+          mimeType: 'image/jpeg',
+          data: imageData.split(',')[1],
+        },
+      });
+    }
+
+    contents.push({ role: 'user', parts: currentParts });
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents,
+      config: {
+        systemInstruction,
+        temperature: 0.8,
+      },
+    });
+
+    return response.text || "I'm having a ruff time connecting! Try again soon, paw-lease!";
+  } catch (error) {
+import React from 'react';
+import { HashRouter as Router, Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import Services from './components/Services';
+import Testimonials from './components/Testimonials';
+import Contact from './components/Contact';
+import ChatWidget from './components/ChatWidget';
+import Footer from './components/Footer';
+
+const App: React.FC = () => {
+  return (
+    <Router>
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-grow">
+          <Routes>
+            <Route path="/" element={
+              <>
+                <Hero />
+                <Services />
+                <Testimonials />
+                <Contact />
+              </>
+            } />
+          </Routes>
+        </main>
+        <Footer />
+        <ChatWidget />
+      </div>
+    </Router>
+  );
+};
+
+export default App;
+
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+
+const Navbar: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-orange-100 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16 items-center">
+          <div className="flex items-center">
+            <Link to="/" className="flex items-center space-x-2">
+              <span className="text-2xl font-bold text-orange-600 font-heading tracking-tight">Woooo Doggies!</span>
+              <div className="bg-orange-100 p-1.5 rounded-full">
+                <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" />
+                </svg>
+              </div>
+            </Link>
+          </div>
+          
+          <div className="hidden md:flex space-x-8">
+            <a href="#services" className="text-stone-600 hover:text-orange-600 font-medium transition-colors">Services</a>
+            <a href="#testimonials" className="text-stone-600 hover:text-orange-600 font-medium transition-colors">Reviews</a>
+            <a href="#contact" className="text-stone-600 hover:text-orange-600 font-medium transition-colors">Contact</a>
+            <button className="bg-orange-600 text-white px-5 py-2 rounded-full font-bold hover:bg-orange-700 transition-all transform hover:scale-105 shadow-md">
+              Book Now
+            </button>
+          </div>
+
+          <div className="md:hidden">
+            <button onClick={() => setIsOpen(!isOpen)} className="text-stone-600">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16v12M4 18h16"} />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {isOpen && (
+        <div className="md:hidden bg-white border-b border-orange-100 px-4 py-4 space-y-4">
+          <a href="#services" className="block text-stone-600 font-medium">Services</a>
+          <a href="#testimonials" className="block text-stone-600 font-medium">Reviews</a>
+          <a href="#contact" className="block text-stone-600 font-medium">Contact</a>
+          <button className="w-full bg-orange-600 text-white px-5 py-3 rounded-xl font-bold">Book Appointment</button>
+        </div>
+      )}
+    </nav>
+import React from 'react';
+
+const Hero: React.FC = () => {
+  return (
+    <section className="relative overflow-hidden bg-white pt-16 pb-20 lg:pt-24 lg:pb-32">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="lg:grid lg:grid-cols-12 lg:gap-8">
+          <div className="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left">
+            <span className="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-orange-700 uppercase bg-orange-100 rounded-full">
+              Best Groomer in Bridgewater, NJ
+            </span>
+            <h1 className="text-5xl font-extrabold text-stone-900 sm:text-6xl md:text-7xl lg:text-8xl leading-none">
+              Where Every <span className="text-orange-600 italic">Bark</span> Gets a <span className="text-orange-600">Woooo!</span>
+            </h1>
+            <p className="mt-6 text-xl text-stone-500 leading-relaxed">
+              Premium dog care tailored to your furry friend's personality. From spa-level grooming to high-energy daycare, we're Bridgewater's favorite spot for happy tails.
+            </p>
+            <div className="mt-10 sm:flex sm:justify-center lg:justify-start space-x-4">
+              <button className="px-8 py-4 bg-orange-600 text-white font-bold rounded-2xl shadow-lg hover:bg-orange-700 transition-all hover:-translate-y-1">
+                Schedule Grooming
+              </button>
+              <button className="px-8 py-4 bg-white text-orange-600 font-bold rounded-2xl border-2 border-orange-200 hover:border-orange-600 transition-all">
+                Explore Daycare
+              </button>
+            </div>
+            <div className="mt-8 flex items-center space-x-4 text-sm text-stone-400">
+              <div className="flex -space-x-2">
+                {[1, 2, 3, 4].map(i => (
+                  <img key={i} className="w-8 h-8 rounded-full border-2 border-white" src={`https://picsum.photos/100/100?random=${i}`} alt="Happy customer" />
+                ))}
+              </div>
+              <span>Trusted by 500+ Local Pups</span>
+            </div>
+          </div>
+          <div className="mt-12 relative sm:max-w-lg sm:mx-auto lg:mt-0 lg:max-w-none lg:mx-0 lg:col-span-6 lg:flex lg:items-center">
+            <div className="relative mx-auto w-full rounded-3xl shadow-2xl overflow-hidden group">
+              <img 
+                src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=1200" 
+                alt="Happy Golden Retriever" 
+                className="w-full h-auto transform group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-orange-600/20 to-transparent"></div>
+              <div className="absolute bottom-6 left-6 bg-white/90 backdrop-blur px-4 py-2 rounded-xl border border-white/50 shadow-sm flex items-center space-x-2">
+                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                 <span className="text-sm font-bold text-stone-800">Available Today for Baths</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Decorative blobs */}
+      <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-orange-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+      <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-stone-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+    </section>
+  );
+};
+
+export default Hero;
+
+import React from 'react';
+import { Service } from '../types';
+
+const services: Service[] = [
+  {
+    id: 'grooming',
+    title: 'Full Spa Grooming',
+    description: 'Bespoke haircuts, deep cleaning baths, and the best paw-dicures in New Jersey.',
+    icon: '✂️',
+    price: 'Starting at $55'
+  },
+  {
+    id: 'daycare',
+    title: 'Pawsome Daycare',
+    description: 'Safe, supervised playtime in our indoor and outdoor zones with their best buds.',
+    icon: '🎾',
+    price: '$35/day'
+  },
+  {
+    id: 'boarding',
+    title: 'Luxury Boarding',
+    description: 'Climate-controlled suites and personalized care for when you are out of town.',
+    icon: '🏠',
+    price: '$65/night'
+  }
+];
+
+const Services: React.FC = () => {
+  return (
+    <section id="services" className="py-24 bg-stone-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 className="text-4xl font-extrabold text-stone-900 sm:text-5xl">Our Paws-itively Great Services</h2>
+        <p className="mt-4 text-xl text-stone-500 max-w-2xl mx-auto">
+          Whatever your dog needs, from a simple bath to a week-long vacation, we've got you covered.
+        </p>
+        
+        <div className="mt-16 grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
+            <div key={service.id} className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-100 group">
+              <div className="text-6xl mb-6 transform group-hover:scale-110 group-hover:-rotate-6 transition-transform">
+                {service.icon}
+              </div>
+              <h3 className="text-2xl font-bold text-stone-900 mb-4">{service.title}</h3>
+              <p className="text-stone-500 mb-6 leading-relaxed">
+                {service.description}
+              </p>
+              <div className="pt-6 border-t border-stone-50">
+                <span className="text-orange-600 font-bold text-lg">{service.price}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Services;
+
+import React from 'react';
+import { Testimonial } from '../types';
+
+const reviews: Testimonial[] = [
+  {
+    id: '1',
+    name: 'Sarah M.',
+    dogName: 'Cooper',
+    text: "Woooo Doggies is the only place I trust with Cooper. He comes home smelling like a dream and actually wags his tail when we pull into the driveway!",
+    rating: 5
+  },
+  {
+    id: '2',
+    name: 'James D.',
+    dogName: 'Luna',
+    text: "The daycare staff are amazing. Luna has so much energy and she's properly exhausted after a day of play. Best value in Bridgewater.",
+    rating: 5
+  },
+  {
+    id: '3',
+    name: 'Elena R.',
+    dogName: 'Bruno',
+    text: "Professional, clean, and genuinely caring. Bruno can be grumpy with grooming, but they handle him with such patience.",
+    rating: 5
+  }
+];
+
+const Testimonials: React.FC = () => {
+  return (
+    <section id="testimonials" className="py-24 bg-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-extrabold text-stone-900">What the Pack is Saying</h2>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {reviews.map((review) => (
+            <div key={review.id} className="relative bg-stone-50 p-8 rounded-3xl border border-stone-100 italic text-stone-700">
+              <div className="flex mb-4">
+                {[...Array(review.rating)].map((_, i) => (
+                  <svg key={i} className="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="mb-6 leading-relaxed">"{review.text}"</p>
+              <div className="not-italic">
+                <p className="font-bold text-stone-900">{review.name}</p>
+                <p className="text-orange-600 text-sm font-medium">{review.dogName}'s Parent</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Testimonials;
+
+import React from 'react';
+
+const Contact: React.FC = () => {
+  return (
+    <section id="contact" className="py-24 bg-stone-900 text-white rounded-t-[4rem]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="lg:grid lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 className="text-4xl font-extrabold mb-8">Visit the Dog House</h2>
+            <div className="space-y-8">
+              <div className="flex items-start space-x-4">
+                <div className="p-3 bg-orange-600 rounded-2xl">
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold mb-1">Our Location</h3>
+                  <p className="text-stone-400">123 Woof Lane, Bridgewater, NJ 08807</p>
+                  <p className="text-orange-600 font-semibold mt-1 hover:underline cursor-pointer">Get Directions →</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4">
+                <div className="p-3 bg-orange-600 rounded-2xl">
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold mb-1">Call Us</h3>
+                  <p className="text-stone-400">(908) 555-WOOF</p>
+                  <p className="text-stone-500 text-sm mt-1">Mon-Fri: 7am - 7pm | Sat-Sun: 8am - 5pm</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="mt-12 lg:mt-0">
+            <div className="bg-stone-800 p-8 rounded-3xl border border-stone-700">
+              <form className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-stone-300 mb-2">Pet's Name</label>
+                  <input type="text" className="w-full px-4 py-3 bg-stone-700 border border-stone-600 rounded-xl focus:ring-2 focus:ring-orange-600 outline-none transition-all" placeholder="Fluffy" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-300 mb-2">Your Email</label>
+                  <input type="email" className="w-full px-4 py-3 bg-stone-700 border border-stone-600 rounded-xl focus:ring-2 focus:ring-orange-600 outline-none transition-all" placeholder="parent@paws.com" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-300 mb-2">Service Needed</label>
+                  <select className="w-full px-4 py-3 bg-stone-700 border border-stone-600 rounded-xl focus:ring-2 focus:ring-orange-600 outline-none transition-all">
+                    <option>Full Grooming</option>
+                    <option>Daycare</option>
+                    <option>Boarding</option>
+                  </select>
+                </div>
+                <button className="w-full py-4 bg-orange-600 text-white font-bold rounded-xl shadow-lg hover:bg-orange-700 transition-all">
+                  Request Information
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Contact;
+
+import React, { useState, useRef, useEffect } from 'react';
+import { getGeminiChatResponse } from '../services/geminiService';
+import { Message } from '../types';
+
+const ChatWidget: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([
+    { role: 'assistant', content: "Hi! I'm Wooooie! Want to know more about our Bridgewater salon or send me a photo of your pup for a quick groom-check? 🐶" }
+  ]);
+  const [inputValue, setInputValue] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, isTyping]);
+
+  const handleSend = async () => {
+    if (!inputValue.trim() && !selectedImage) return;
+
+    const userMsg: Message = { role: 'user', content: inputValue };
+    if (selectedImage) userMsg.image = selectedImage;
+
+    setMessages(prev => [...prev, userMsg]);
+    setInputValue('');
+    setIsTyping(true);
+
+    const historyForGemini = messages.map(m => ({
+      role: m.role === 'user' ? 'user' as const : 'model' as const,
+      parts: [{ text: m.content }]
+    }));
+
+    const response = await getGeminiChatResponse(inputValue || "Look at my dog!", historyForGemini, selectedImage || undefined);
+    
+    setMessages(prev => [...prev, { role: 'assistant', content: response }]);
+    setIsTyping(false);
+    setSelectedImage(null);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setSelectedImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  return (
+    <div className="fixed bottom-6 right-6 z-[100] font-sans">
+      {isOpen ? (
+        <div className="w-80 md:w-96 bg-white rounded-3xl shadow-2xl border border-orange-100 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300 h-[500px]">
+          {/* Header */}
+          <div className="bg-orange-600 p-4 flex justify-between items-center">
+            <div className="flex items-center space-x-3 text-white">
+              <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl">🐶</div>
+              <div>
+                <p className="font-bold">Wooooie Assistant</p>
+                <p className="text-xs text-orange-200">Online & ready to bark!</p>
+              </div>
+            </div>
+            <button onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white">
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          </div>
+
+          {/* Messages */}
+          <div ref={scrollRef} className="flex-grow overflow-y-auto p-4 space-y-4 bg-stone-50">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] rounded-2xl p-3 ${m.role === 'user' ? 'bg-orange-600 text-white rounded-br-none' : 'bg-white text-stone-800 shadow-sm border border-stone-100 rounded-bl-none'}`}>
+                  {m.image && <img src={m.image} className="w-full h-32 object-cover rounded-lg mb-2" alt="Pup upload" />}
+                  <p className="text-sm leading-relaxed">{m.content}</p>
+                </div>
+              </div>
+            ))}
+            {isTyping && (
+              <div className="flex justify-start">
+                <div className="bg-white p-3 rounded-2xl shadow-sm border border-stone-100 flex space-x-1 items-center">
+                  <div className="w-2 h-2 bg-orange-300 rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-orange-300 rounded-full animate-bounce delay-100"></div>
+                  <div className="w-2 h-2 bg-orange-300 rounded-full animate-bounce delay-200"></div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Input */}
+          <div className="p-3 bg-white border-t border-stone-100">
+            {selectedImage && (
+              <div className="mb-2 relative inline-block">
+                <img src={selectedImage} className="w-16 h-16 object-cover rounded-lg border-2 border-orange-500" alt="Selected" />
+                <button onClick={() => setSelectedImage(null)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5 shadow-md">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+            )}
+            <div className="flex items-center space-x-2">
+              <button 
+                onClick={() => fileInputRef.current?.click()}
+                className="p-2 text-stone-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors"
+              >
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                placeholder="Ask Wooooie..."
+                className="flex-grow px-4 py-2 bg-stone-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-600/20"
+              />
+              <button 
+                onClick={handleSend}
+                disabled={!inputValue.trim() && !selectedImage}
+                className="p-2 bg-orange-600 text-white rounded-xl hover:bg-orange-700 disabled:opacity-50 disabled:bg-stone-300 transition-colors shadow-lg shadow-orange-600/20"
+              >
+                <svg className="w-6 h-6 rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <button
+          onClick={() => setIsOpen(true)}
+          className="w-16 h-16 bg-orange-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform duration-300 group relative"
+        >
+          <div className="absolute -top-12 right-0 bg-white px-3 py-1.5 rounded-xl shadow-lg border border-orange-100 text-stone-800 text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+             Woooof! Chat with me! 🐾
+          </div>
+          <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+};
+
+export default ChatWidget;
+
+import React from 'react';
+
+const Footer: React.FC = () => {
+  return (
+    <footer className="bg-stone-900 border-t border-stone-800 pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0">
+          <div className="flex items-center space-x-2">
+            <span className="text-2xl font-bold text-white font-heading tracking-tight">Woooo Doggies!</span>
+          </div>
+          
+          <div className="flex space-x-6">
+            <a href="#" className="text-stone-400 hover:text-orange-500 transition-colors">Facebook</a>
+            <a href="#" className="text-stone-400 hover:text-orange-500 transition-colors">Instagram</a>
+            <a href="#" className="text-stone-400 hover:text-orange-500 transition-colors">Yelp</a>
+          </div>
+        </div>
+        
+        <div className="mt-12 pt-8 border-t border-stone-800 text-center">
+          <p className="text-stone-500 text-sm">
+            &copy; {new Date().getFullYear()} Woooo Doggies LLC. Bridgewater, New Jersey. All rights reserved. 
+            <br />
+            Built with ❤️ for every good boy and girl.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
